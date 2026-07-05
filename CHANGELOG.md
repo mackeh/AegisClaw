@@ -6,7 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
-_No unreleased changes._
+### Security
+
+- Bump `google.golang.org/grpc` v1.78.0 → v1.79.3, fixing
+  [CVE-2026-33186](https://github.com/advisories/GHSA-p77j-4mvh-x3m3) (CVSS
+  9.1), a gRPC-Go authorization-bypass reachable through the `internal/cluster`
+  leader/follower service.
+- Bump `golang.org/x/net` v0.49.0 → v0.55.0, fixing CVE-2026-33814 (HTTP/2 DoS
+  via a malformed `SETTINGS_MAX_FRAME_SIZE` frame), reachable via the same
+  gRPC/HTTP2 transport. Raises the module's minimum Go version to 1.25 (CI
+  updated accordingly); `golang.org/x/crypto`, `x/sync`, `x/sys`, and `x/text`
+  were pulled forward as transitive dependencies of the bump.
+
+### Documentation
+
+- CLAUDE.md: document the previously-undescribed `internal/compliance` and
+  `internal/lineage` packages, correct the Go version requirement (1.25+),
+  and update the tested-package count.
+- README: add Compliance/Lineage to Key Features, a Quick Start example for
+  `aegisclaw compliance assess/report`, and a v0.10.x roadmap section; clarify
+  that OWASP ASI compliance assessment has shipped and only pre-built
+  SOC 2/HIPAA/GDPR policy packs remain in Long-Term Vision.
 
 ## [0.10.0] - 2026-06-15 — Agent Harness Control Plane
 

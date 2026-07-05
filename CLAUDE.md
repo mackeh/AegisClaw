@@ -28,7 +28,7 @@ golangci-lint run
 ./aegisclaw serve --port 8080
 ```
 
-Requires Go 1.24+ and Docker (for sandbox execution).
+Requires Go 1.25+ and Docker (for sandbox execution).
 
 ## Architecture
 
@@ -68,6 +68,8 @@ When a skill runs, the path through the codebase is:
 - **VS Code Extension** (`vscode-extension/`) — TypeScript extension with status sidebar, audit stream, skills tree, and Rego snippets
 - **eBPF** (`internal/ebpf/`) — Kernel-level runtime monitoring: syscall, network, file, and process event types with Monitor lifecycle. Active probe loading currently targets Linux x86; other platforms/arches fall back gracefully
 - **Cluster** (`internal/cluster/`) — Multi-node orchestration via gRPC: leader/follower roles, peer registration, audit forwarding, policy sync
+- **Compliance** (`internal/compliance/`) — Maps AegisClaw's controls to the OWASP Top 10 for Agentic Applications (ASI01–ASI10), scoring each as full/partial/none coverage. `Assess` builds the mapping from config/posture/audit; `GenerateReport`/`ExportReport` (`report.go`) combine the assessment with audit-chain integrity and policy-evaluation summaries into a JSON report. CLI: `aegisclaw compliance assess` / `compliance report`. API: `/api/compliance`, `/api/compliance/report`
+- **Lineage** (`internal/lineage/`) — Data provenance tracking for skill executions: records inputs, outputs, secret reads, API calls, and file reads/writes as hash-chained `Record`s (data itself is hashed, not stored) keyed by execution/skill ID, queryable via `QueryByExecution`/`QueryBySkill`/`ReadAll`. API: `/api/lineage`
 
 ### Skill Manifests
 
@@ -93,4 +95,4 @@ Skills load from both `~/.aegisclaw/skills/` and a local `./skills/` directory. 
 - CLI output uses emoji prefixes for visual feedback
 - Policy files are OPA Rego with package `aegisclaw.policy`
 - Version is hardcoded in `cmd/aegisclaw/main.go` (`var version`) and `internal/mcp/server.go`
-- Test coverage spans 31 packages (incl. the `harness` packages, its three adapters, and `llmproxy`); only `approval` and `server/ui` lack tests (approval is TUI-interactive, ui is an embed directive). The `agent` package tests cover the non-Docker logic (guardrail mode resolution, output scanning); full skill execution still requires Docker
+- Test coverage spans 32 packages (incl. the `harness` packages, its three adapters, `llmproxy`, `compliance`, and `lineage`); only `approval`, `harness/adapters` (the registry constructor — its three adapter subpackages are themselves tested), and `server/ui` lack tests (approval is TUI-interactive, ui is an embed directive). The `agent` package tests cover the non-Docker logic (guardrail mode resolution, output scanning); full skill execution still requires Docker

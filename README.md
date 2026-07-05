@@ -70,6 +70,8 @@ Now the agent can do its job, but it **can't** silently exfiltrate your keys, ge
 - **🔐 Secret Encryption**: `age`-based encryption for sensitive API keys.
 - **📜 Audit Logging**: Tamper-evident, hash-chained logs with explainable decision tooltips.
 - **🖥️ Web Dashboard**: Modern, dark-mode GUI for live monitoring and management.
+- **📋 Compliance Assessment**: Maps AegisClaw's controls to the OWASP Top 10 for Agentic Applications (ASI01–ASI10) and exports audit-backed JSON compliance reports.
+- **🔗 Data Lineage**: Records provenance (inputs, outputs, secret reads, API calls, file I/O) for every skill execution, queryable by execution or skill.
 
 ## 🖼️ Gallery
 
@@ -93,7 +95,7 @@ The V4 Dashboard features a dedicated **Security Operations Center** with:
 
 ## 📦 Installation
 
-Docker is required for sandboxed skill execution. Building from source needs **Go 1.24+**.
+Docker is required for sandboxed skill execution. Building from source needs **Go 1.25+**.
 
 ### Install script (Linux / macOS)
 
@@ -192,6 +194,20 @@ AegisClaw supports distributed orchestration with centralized policy and audit:
 # On Follower Node (joins the cluster to execute skills)
 ./aegisclaw cluster join 10.0.0.1:9090 --node-id worker-1
 ```
+
+### 7. Compliance & Data Lineage
+
+Assess AegisClaw's coverage against the OWASP Top 10 for Agentic Applications and export an audit-backed report:
+
+```bash
+# Score each ASI01-10 control as full/partial/none, backed by live config + audit data
+./aegisclaw compliance assess
+
+# Export a JSON report combining the assessment, audit-chain integrity, and policy history
+./aegisclaw compliance report --output ./reports
+```
+
+Every skill execution also records data-lineage events (inputs, outputs, secret reads, API calls, file I/O) to `~/.aegisclaw/audit/lineage.log`, queryable via `/api/lineage` (`?execution_id=<id>` or `?skill=<name>`) or the dashboard.
 
 ## 🖥️ Web GUI Guide
 
@@ -492,9 +508,27 @@ audit log. The same proxy is wired into the harness automatically:
 - [ ] **Skill Supply-Chain Security**: SBOM generation and image vulnerability
   scanning for skills, with a signature transparency log.
 
+### v0.10.x (Compliance & Federation)
+
+- [x] **OWASP ASI Compliance Assessment**: Maps AegisClaw's controls to the
+  OWASP Top 10 for Agentic Applications (ASI01-ASI10) with full/partial/none
+  coverage scoring, via `aegisclaw compliance assess`, MCP tools, and the
+  dashboard.
+- [x] **Compliance Report Export**: `aegisclaw compliance report` generates a
+  JSON report combining the assessment, audit-chain integrity, and policy
+  evaluation history.
+- [x] **Data Lineage Tracking**: Records and queries provenance metadata
+  (inputs, outputs, secret reads, API calls, file I/O) for every skill
+  execution via `/api/lineage`.
+- [x] **Agent Harness Control Plane**: Wraps a whole running agent (not just
+  skills), brokering all four of its action paths — tools, model, network,
+  host — inline. See [Agent Harness](#-agent-harness-experimental).
+
 ### Long-Term Vision
 
-- [ ] **Compliance Frameworks**: Pre-built policy packs for SOC 2, HIPAA, GDPR.
+- [ ] **Pre-Built Framework Policy Packs**: Ready-made policy packs mapped to
+  SOC 2, HIPAA, and GDPR control families (the OWASP ASI assessment above is
+  already shipped; these would be additional, more prescriptive frameworks).
 - [ ] **Federated Skill Trust**: Cross-organisation skill sharing with
   cryptographic trust chains.
 - [ ] **AegisClaw Cloud**: Multi-tenant SaaS with org/team hierarchy, managed registry, and hosted dashboards.
